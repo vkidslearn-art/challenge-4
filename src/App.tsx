@@ -17,9 +17,82 @@ import CommandDashboard from './components/CommandDashboard.tsx';
 import { motion, AnimatePresence } from 'motion/react';
 import { Sparkles, Globe, MapPin, Eye, Volume2, Shield, Calendar, HelpCircle } from 'lucide-react';
 
+const DEFAULT_SUGGESTIONS: Record<'en' | 'es' | 'pt', Record<UserRole, string[]>> = {
+  en: {
+    fan: ["Nearest fast concession?", "Wheelchair-friendly path?", "Shuttle departures"],
+    operator: ["Deploy stewards to Gate C", "Dispatch waste clearing ticket", "Review security grid"],
+    accessibility: ["Route Section 112 (No Stairs)", "Audio guide settings", "Sensory map"],
+    sustainability: ["Recycle volume trigger", "Solar power offset stats", "FIFA Green Compliance"],
+    safety: ["Pace entries Gate D", "Establish line corridors", "Status check Area C"],
+  },
+  es: {
+    fan: ["¿Concesión rápida cercana?", "¿Ruta para silla de ruedas?", "Salidas de autobuses"],
+    operator: ["Desplegar auxiliares a Puerta C", "Enviar orden de limpieza", "Revisar red de seguridad"],
+    accessibility: ["Ruta Sección 112 (Sin Escaleras)", "Configurar audioguía", "Mapa sensorial"],
+    sustainability: ["Gatillo de volumen de reciclaje", "Estadísticas de energía solar", "Cumplimiento verde FIFA"],
+    safety: ["Regular entradas Puerta D", "Establecer pasillos de fila", "Control de estado Área C"],
+  },
+  pt: {
+    fan: ["Lanchonete rápida mais próxima?", "Rota para cadeira de rodas?", "Partidas do ônibus"],
+    operator: ["Implantar assistentes no Portão C", "Enviar tíquete de limpeza", "Revisar grade de segurança"],
+    accessibility: ["Rota Seção 112 (Sem Escadas)", "Configurações do guia de áudio", "Mapa sensorial"],
+    sustainability: ["Gatilho de volume de reciclagem", "Estatísticas de energia solar", "Conformidade verde FIFA"],
+    safety: ["Controlar entradas Portão D", "Estabelecer corredores de fila", "Verificar status Área C"],
+  },
+};
+
+const prefillTemplates: Record<'en' | 'es' | 'pt', Record<UserRole, string>> = {
+  en: {
+    fan: "How congested is {zone} right now?",
+    operator: "Show me the tactical deployment summary for {zone}.",
+    accessibility: "Is there a barrier-free elevator route to {zone}?",
+    sustainability: "What is the waste sorting compliance index at {zone}?",
+    safety: "Verify crowd densities and safety alerts around {zone}."
+  },
+  es: {
+    fan: "¿Qué tan congestionada está {zone} en este momento?",
+    operator: "Muéstrame el resumen táctico de despliegue para {zone}.",
+    accessibility: "¿Hay una ruta de ascensor sin barreras hacia {zone}?",
+    sustainability: "¿Cuál es el índice de cumplimiento de reciclaje en {zone}?",
+    safety: "Verificar densidades de multitud y alertas de seguridad alrededor de {zone}."
+  },
+  pt: {
+    fan: "Quão congestionada está {zone} agora?",
+    operator: "Mostre-me o resumo tático de implantação para {zone}.",
+    accessibility: "Existe uma rota de elevador sem barreiras para {zone}?",
+    sustainability: "Qual é o índice de conformidade de reciclagem em {zone}?",
+    safety: "Verifique as densidades de multidão e alertas de segurança ao redor de {zone}."
+  },
+};
+
+const uiTranslations = {
+  en: {
+    telemetry: "EVENT TELEMETRY BROADCAST",
+    matchday: "FIFA MATCHDAY 14 • USA vs MEXICO",
+    grid: "GRID COMPLIANT",
+    matrix: "Tactical Stadium Matrix",
+    focused: "Focused Zone",
+  },
+  es: {
+    telemetry: "TRANSMISIÓN DE TELEMETRÍA EN VIVO",
+    matchday: "FIFA JORNADA 14 • EE. UU. vs MÉXICO",
+    grid: "COMPATIBLE CON RED ELÉCTRICA",
+    matrix: "Matriz Táctica del Estadio",
+    focused: "Zona Enfocada",
+  },
+  pt: {
+    telemetry: "TRANSMISSÃO DE TELEMETRIA EM TEMPO REAL",
+    matchday: "FIFA JORNADA 14 • EUA vs MÉXICO",
+    grid: "COMPATÍVEL COM A REDE ELÉTRICA",
+    matrix: "Matriz Tática do Estádio",
+    focused: "Zona Focada",
+  },
+};
+
 export default function App() {
   const [activeRole, setActiveRole] = useState<UserRole>('fan');
   const [selectedZone, setSelectedZone] = useState<string | null>(null);
+  const [activeLang, setActiveLang] = useState<'en' | 'es' | 'pt'>('en');
 
   // Live Simulated State
   const [status, setStatus] = useState<StadiumStatus>({
@@ -49,13 +122,17 @@ export default function App() {
     safety: [],
   });
 
-  const [suggestions, setSuggestions] = useState<Record<UserRole, string[]>>({
-    fan: ["Nearest fast concession?", "Wheelchair-friendly path?", "Shuttle departures"],
-    operator: ["Deploy stewards to Gate C", "Dispatch waste clearing ticket", "Review security grid"],
-    accessibility: ["Route Section 112 (No Stairs)", "Audio guide settings", "Sensory map"],
-    sustainability: ["Recycle volume trigger", "Solar power offset stats", "FIFA Green Compliance"],
-    safety: ["Pace entries Gate D", "Establish line corridors", "Status check Area C"],
+  // Role custom suggestions override
+  const [customSuggestions, setCustomSuggestions] = useState<Record<UserRole, string[] | null>>({
+    fan: null,
+    operator: null,
+    accessibility: null,
+    sustainability: null,
+    safety: null,
   });
+
+  const currentSuggestions = customSuggestions[activeRole] || DEFAULT_SUGGESTIONS[activeLang][activeRole];
+  const t = uiTranslations[activeLang];
 
   const [isLoading, setIsLoading] = useState(false);
 
@@ -223,7 +300,7 @@ export default function App() {
     setIsLoading(true);
 
     try {
-      // 2. Query Gemini API endpoint with injected zone telemetry context
+      // 2. Query Gemini API endpoint with injected zone telemetry context & language
       const response = await fetch('/api/agent/query', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -233,7 +310,8 @@ export default function App() {
           chatHistory: updatedHistory,
           image: imageUrl, // send raw base64 image if attached
           selectedZone: selectedZone,
-          zoneTelemetry: selectedZone ? getZoneTelemetry(selectedZone) : null
+          zoneTelemetry: selectedZone ? getZoneTelemetry(selectedZone) : null,
+          language: activeLang
         }),
       });
 
@@ -252,7 +330,7 @@ export default function App() {
         }));
 
         if (data.suggestions) {
-          setSuggestions(prev => ({
+          setCustomSuggestions(prev => ({
             ...prev,
             [activeRole]: data.suggestions
           }));
@@ -262,11 +340,17 @@ export default function App() {
       }
     } catch (e) {
       console.error("Failed to query GenAI agent:", e);
-      // Fallback message
+      // Fallback message depending on language
+      const fallbackText = activeLang === 'es' 
+        ? "Experimenté un pequeño retraso al acceder a los nodos de IA del estadio. ¡Intentémoslo de nuevo! (El motor de simulación recomienda evitar cuellos de botella en la Puerta C y utilizar autobuses públicos)."
+        : activeLang === 'pt'
+        ? "Experimentei um pequeno atraso ao acessar os nós de IA do estádio. Vamos tentar novamente! (O motor de simulação recomenda evitar gargalos no Portão C e usar ônibus públicos)."
+        : "I experienced a minor latency lag accessing the stadium AI nodes. Let's try again! (The simulation engine recommends avoiding Gate C bottlenecks and utilizing public shuttles which are on time).";
+      
       const fallbackMsg: ChatMessage = {
         id: `bot_err_${Date.now()}`,
         sender: 'assistant',
-        text: "I experienced a minor latency lag accessing the stadium AI nodes. Let's try again! (The simulation engine recommends avoiding Gate C bottlenecks and utilizing public shuttles which are on time).",
+        text: fallbackText,
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       };
       setChatHistories(prev => ({
@@ -281,17 +365,11 @@ export default function App() {
   const handleSelectZone = (zone: string) => {
     setSelectedZone(zone);
     // Auto-fill chat with the clicked zone context!
-    const rolePrefill: Record<UserRole, string> = {
-      fan: `How congested is ${zone} right now?`,
-      operator: `Show me the tactical deployment summary for ${zone}.`,
-      accessibility: `Is there a barrier-free elevator route to ${zone}?`,
-      sustainability: `What is the waste sorting compliance index at ${zone}?`,
-      safety: `Verify crowd densities and safety alerts around ${zone}.`
-    };
+    const template = prefillTemplates[activeLang][activeRole];
+    const userMessageText = template.replace('{zone}', zone);
     
     // We update the state, but we need to compute telemetry immediately based on the selected zone
     const currentHistory = chatHistories[activeRole];
-    const userMessageText = rolePrefill[activeRole];
     
     const userMessage: ChatMessage = {
       id: `user_${Date.now()}`,
@@ -309,7 +387,7 @@ export default function App() {
 
     setIsLoading(true);
 
-    // Call fetch directly with immediate zone context
+    // Call fetch directly with immediate zone context and language
     fetch('/api/agent/query', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -318,7 +396,8 @@ export default function App() {
         message: userMessageText,
         chatHistory: updatedHistory,
         selectedZone: zone,
-        zoneTelemetry: getZoneTelemetry(zone)
+        zoneTelemetry: getZoneTelemetry(zone),
+        language: activeLang
       }),
     })
     .then(res => {
@@ -339,7 +418,7 @@ export default function App() {
       }));
 
       if (data.suggestions) {
-        setSuggestions(prev => ({
+        setCustomSuggestions(prev => ({
           ...prev,
           [activeRole]: data.suggestions
         }));
@@ -347,10 +426,16 @@ export default function App() {
     })
     .catch(e => {
       console.error("Failed to query GenAI agent on zone select:", e);
+      const fallbackText = activeLang === 'es'
+        ? `Analicé la telemetría actual para **${zone}**: El nivel de ocupación es alto. (Las sugerencias simuladas recomiendan omitir las escaleras más cercanas y usar la rampa del portón oeste).`
+        : activeLang === 'pt'
+        ? `Analisei a telemetria atual para **${zone}**: O nível de ocupação é alto. (Sugestões simuladas recomendam evitar as escadas mais próximas e usar a rampa do portão oeste).`
+        : `I have analyzed the current telemetry for **${zone}**: Occupancy level is high. (Simulated fallback suggestions suggest bypassing nearest stairs and taking the West gate ramp route).`;
+
       const fallbackMsg: ChatMessage = {
         id: `bot_err_${Date.now()}`,
         sender: 'assistant',
-        text: `I have analyzed the current telemetry for **${zone}**: Occupancy level is high. (Simulated fallback suggestions suggest bypassing nearest stairs and taking the West gate ramp route).`,
+        text: fallbackText,
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       };
       setChatHistories(prev => ({
@@ -385,10 +470,10 @@ export default function App() {
             <span className="w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse" />
             <div className="flex flex-col">
               <span className="text-[10px] font-mono font-bold text-slate-500 uppercase tracking-widest leading-none">
-                EVENT TELEMETRY BROADCAST
+                {t.telemetry}
               </span>
               <span className="text-sm font-bold text-slate-200 mt-1 flex items-center gap-1">
-                FIFA MATCHDAY 14 • USA vs MEXICO 
+                {t.matchday} 
                 <span className="text-xs font-normal text-slate-400">(@ METLIFE STADIUM)</span>
               </span>
             </div>
@@ -396,12 +481,42 @@ export default function App() {
 
           <div className="hidden lg:flex items-center gap-6 text-xs font-mono text-slate-400">
             <div className="flex items-center gap-2 bg-slate-900/60 border border-slate-800 px-3 py-1 rounded-lg">
-              <span className="text-emerald-400">● GRID COMPLIANT</span>
+              <span className="text-emerald-400">● {t.grid}</span>
               <span>• CO2: {status.carbonFootprint}kg</span>
             </div>
-            <div className="flex items-center gap-2 bg-slate-900/60 border border-slate-800 px-3 py-1 rounded-lg">
-              <Globe className="w-4 h-4 text-violet-400" />
-              <span>LANGUAGES: EN | ES | PT</span>
+            
+            <div className="flex items-center gap-1 bg-slate-900/60 border border-slate-800 p-1 rounded-lg">
+              <Globe className="w-4 h-4 text-violet-400 mx-1.5" />
+              <button 
+                onClick={() => setActiveLang('en')}
+                aria-pressed={activeLang === 'en'}
+                aria-label="Switch language to English"
+                className={`px-2 py-0.5 rounded text-[10px] font-bold transition-all focus:ring-1 focus:ring-violet-500 focus:outline-none outline-none ${
+                  activeLang === 'en' ? 'bg-violet-600 text-slate-50' : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                EN
+              </button>
+              <button 
+                onClick={() => setActiveLang('es')}
+                aria-pressed={activeLang === 'es'}
+                aria-label="Switch language to Spanish"
+                className={`px-2 py-0.5 rounded text-[10px] font-bold transition-all focus:ring-1 focus:ring-violet-500 focus:outline-none outline-none ${
+                  activeLang === 'es' ? 'bg-violet-600 text-slate-50' : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                ES
+              </button>
+              <button 
+                onClick={() => setActiveLang('pt')}
+                aria-pressed={activeLang === 'pt'}
+                aria-label="Switch language to Portuguese"
+                className={`px-2 py-0.5 rounded text-[10px] font-bold transition-all focus:ring-1 focus:ring-violet-500 focus:outline-none outline-none ${
+                  activeLang === 'pt' ? 'bg-violet-600 text-slate-50' : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                PT
+              </button>
             </div>
           </div>
         </header>
@@ -416,12 +531,12 @@ export default function App() {
               <div className="flex items-center gap-2">
                 <MapPin className="text-violet-400 w-5 h-5" />
                 <h2 className="font-black text-lg text-slate-100 tracking-tight font-sans">
-                  Tactical Stadium Matrix
+                  {t.matrix}
                 </h2>
               </div>
               {selectedZone && (
                 <span className="text-xs font-mono bg-violet-950/50 text-violet-300 border border-violet-800/40 px-2 py-0.5 rounded-full">
-                  Focused Zone: {selectedZone}
+                  {t.focused}: {selectedZone}
                 </span>
               )}
             </div>
@@ -473,7 +588,7 @@ export default function App() {
               role={activeRole}
               chatHistory={chatHistories[activeRole]}
               onSendMessage={handleSendMessage}
-              suggestions={suggestions[activeRole]}
+              suggestions={currentSuggestions}
               isLoading={isLoading}
             />
           </section>

@@ -9,20 +9,20 @@ interface StadiumMapProps {
   onSelectZone: (zone: string) => void;
 }
 
-export default function StadiumMap({ gates, crowdHeatmap, selectedZone, onSelectZone }: StadiumMapProps) {
-  // Coordinates for gates on a 500x500 map grid
-  const gateCoords: Record<string, { x: number; y: number }> = {
-    '1': { x: 50, y: 15 },  // Gate A (North)
-    '2': { x: 75, y: 25 },  // Gate B (NE)
-    '3': { x: 88, y: 50 },  // Gate C (East)
-    '4': { x: 50, y: 85 },  // Gate D (South)
-    '5': { x: 25, y: 75 },  // Gate E (SW)
-    '6': { x: 12, y: 50 },  // Gate F (West)
-    '7': { x: 25, y: 25 },  // Gate G (VIP)
-  };
+// Coordinates for gates on a 500x500 map grid
+const gateCoords: Record<string, { x: number; y: number }> = {
+  '1': { x: 50, y: 15 },  // Gate A (North)
+  '2': { x: 75, y: 25 },  // Gate B (NE)
+  '3': { x: 88, y: 50 },  // Gate C (East)
+  '4': { x: 50, y: 85 },  // Gate D (South)
+  '5': { x: 25, y: 75 },  // Gate E (SW)
+  '6': { x: 12, y: 50 },  // Gate F (West)
+  '7': { x: 25, y: 25 },  // Gate G (VIP)
+};
 
+export default function StadiumMap({ gates, crowdHeatmap, selectedZone, onSelectZone }: StadiumMapProps) {
   return (
-    <div id="stadium-map-container" className="relative w-full aspect-square max-w-[480px] mx-auto bg-slate-950 rounded-2xl border border-slate-800 p-6 overflow-hidden">
+    <div id="stadium-map-container" className="relative w-full aspect-square max-w-[480px] mx-auto bg-slate-950 rounded-2xl border border-slate-800 p-6 overflow-hidden" role="region" aria-label="Interactive Stadium Heatmap and Gate Map">
       {/* Background Grid */}
       <div className="absolute inset-0 bg-[linear-gradient(to_right,#1e293b_1px,transparent_1px),linear-gradient(to_bottom,#1e293b_1px,transparent_1px)] bg-[size:24px_24px] opacity-20" />
       
@@ -70,11 +70,22 @@ export default function StadiumMap({ gates, crowdHeatmap, selectedZone, onSelect
         const color = intensity > 85 ? 'rgba(239, 68, 68, 0.4)' : intensity > 60 ? 'rgba(245, 158, 11, 0.35)' : 'rgba(16, 185, 129, 0.2)';
         const glowColor = intensity > 85 ? 'shadow-red-500/40' : intensity > 60 ? 'shadow-amber-500/40' : 'shadow-emerald-500/40';
 
+        const handleKeyDown = (e: React.KeyboardEvent) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            onSelectZone(point.zone);
+          }
+        };
+
         return (
           <motion.div
             key={point.id}
             id={`heatmap-blob-${point.id}`}
-            className={`absolute rounded-full filter blur-xl cursor-pointer ${glowColor}`}
+            role="button"
+            tabIndex={0}
+            onKeyDown={handleKeyDown}
+            aria-label={`${point.zone}: ${point.density}% crowd density. Trend is ${point.trend}. Click to focus this zone.`}
+            className={`absolute rounded-full filter blur-xl cursor-pointer focus:ring-2 focus:ring-violet-500 focus:outline-none outline-none ${glowColor}`}
             style={{
               left: `${point.x}%`,
               top: `${point.y}%`,
@@ -130,14 +141,15 @@ export default function StadiumMap({ gates, crowdHeatmap, selectedZone, onSelect
             <button
               id={`gate-btn-${gate.id}`}
               onClick={() => onSelectZone(gate.name)}
-              className={`flex items-center justify-center w-8 h-8 rounded-full bg-slate-900 border-2 ${
+              aria-label={`Select ${gate.name}. Live flow rate is ${gate.flowRate} people per minute, status is ${gate.status}, congestion level is ${gate.congestionLevel}.`}
+              className={`flex items-center justify-center w-8 h-8 rounded-full bg-slate-900 border-2 focus:ring-2 focus:ring-violet-500 focus:outline-none outline-none ${
                 isSelected ? 'border-violet-500 ring-2 ring-violet-500/50' : 'border-slate-700'
               } shadow-lg relative group transition-colors`}
             >
               <span className={`w-2.5 h-2.5 rounded-full ${statusColor} ${statusBorder} border animate-pulse`} />
               
               {/* Tooltip */}
-              <div className="absolute bottom-full mb-2 hidden group-hover:flex flex-col items-center pointer-events-none z-20">
+              <div className="absolute bottom-full mb-2 hidden group-hover:flex group-focus:flex flex-col items-center pointer-events-none z-20">
                 <div className="bg-slate-950 text-slate-100 text-[10px] font-mono px-2 py-1 rounded border border-slate-800 shadow-xl whitespace-nowrap">
                   <p className="font-bold">{gate.name}</p>
                   <p className="text-slate-400">Flow: {gate.flowRate}/min</p>

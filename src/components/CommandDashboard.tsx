@@ -44,6 +44,15 @@ interface CommandDashboardProps {
   onSelectZone: (zone: string) => void;
 }
 
+// Simulated chart data for crowd flow trends
+const flowTrendData = [
+  { time: '18:00', general: 42000, gateD: 12000, GateC: 5000 },
+  { time: '18:15', general: 51000, gateD: 15400, GateC: 8000 },
+  { time: '18:30', general: 63000, gateD: 21000, GateC: 11000 },
+  { time: '18:45', general: 71000, gateD: 28000, GateC: 14000 },
+  { time: '19:00', general: 74820, gateD: 34000, GateC: 15000 },
+];
+
 export default function CommandDashboard({
   status,
   gates,
@@ -105,21 +114,14 @@ export default function CommandDashboard({
     setShowAddAlert(false);
   };
 
-  // Simulated chart data for crowd flow trends
-  const flowTrendData = [
-    { time: '18:00', general: 42000, gateD: 12000, GateC: 5000 },
-    { time: '18:15', general: 51000, gateD: 15400, GateC: 8000 },
-    { time: '18:30', general: 63000, gateD: 21000, GateC: 11000 },
-    { time: '18:45', general: 71000, gateD: 28000, GateC: 14000 },
-    { time: '19:00', general: 74820, gateD: 34000, GateC: 15000 },
-  ];
-
-  // Simulated chart data for waste bins fill rates
-  const wasteChartData = waste.map(b => ({
-    name: b.zone + ' (' + b.type + ')',
-    fill: b.fillLevel,
-    type: b.type
-  }));
+  // Memoized waste bin chart data to maximize rendering performance
+  const wasteChartData = React.useMemo(() => {
+    return waste.map(b => ({
+      name: b.zone + ' (' + b.type + ')',
+      fill: b.fillLevel,
+      type: b.type
+    }));
+  }, [waste]);
 
   return (
     <div id="command-dashboard-wrapper" className="relative flex flex-col gap-6 text-slate-100 h-full overflow-y-auto pr-2 pb-12">
@@ -336,21 +338,23 @@ export default function CommandDashboard({
               {showAddAlert && (
                 <form onSubmit={handleAddAlertSubmit} className="bg-slate-900/80 border border-slate-800 rounded-xl p-3 space-y-3">
                   <div className="space-y-1">
-                    <label className="text-[10px] font-mono text-slate-400 block font-bold">Title</label>
+                    <label htmlFor="new-alert-title" className="text-[10px] font-mono text-slate-400 block font-bold">Title</label>
                     <input 
+                      id="new-alert-title"
                       type="text" 
                       value={alertTitle} 
                       onChange={(e) => setAlertTitle(e.target.value)} 
                       placeholder="e.g. Broken Scanner Gate F"
-                      className="w-full bg-slate-950 border border-slate-800 rounded px-2 py-1 text-xs outline-none text-slate-100"
+                      className="w-full bg-slate-950 border border-slate-800 rounded px-2 py-1 text-xs outline-none text-slate-100 focus:ring-1 focus:ring-violet-500"
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="text-[10px] font-mono text-slate-400 block font-bold">Zone</label>
+                    <label htmlFor="new-alert-zone" className="text-[10px] font-mono text-slate-400 block font-bold">Zone</label>
                     <select
+                      id="new-alert-zone"
                       value={alertZone}
                       onChange={(e) => setAlertZone(e.target.value)}
-                      className="w-full bg-slate-950 border border-slate-800 rounded px-2 py-1 text-xs outline-none text-slate-100"
+                      className="w-full bg-slate-950 border border-slate-800 rounded px-2 py-1 text-xs outline-none text-slate-100 focus:ring-1 focus:ring-violet-500"
                     >
                       <option value="North Plaza">North Plaza</option>
                       <option value="East Concourse">East Concourse</option>
@@ -648,8 +652,9 @@ export default function CommandDashboard({
             <h4 className="font-bold text-slate-200">Dispatch Stewards & Volunteers</h4>
             <form onSubmit={handleDeploySubmit} className="space-y-4">
               <div className="space-y-1.5">
-                <label className="text-xs font-mono font-bold text-slate-400 uppercase tracking-wider block">Target Zone</label>
+                <label htmlFor="dispatch-zone" className="text-xs font-mono font-bold text-slate-400 uppercase tracking-wider block">Target Zone</label>
                 <select 
+                  id="dispatch-zone"
                   value={deployZone} 
                   onChange={(e) => setDeployZone(e.target.value)}
                   className="w-full bg-slate-900 border border-slate-800 rounded-lg p-2 text-sm text-slate-100 outline-none focus:ring-1 focus:ring-violet-500"
@@ -665,38 +670,41 @@ export default function CommandDashboard({
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <label className="text-xs font-mono font-bold text-slate-400 uppercase tracking-wider block">Stewards</label>
+                  <label htmlFor="dispatch-stewards" className="text-xs font-mono font-bold text-slate-400 uppercase tracking-wider block">Stewards</label>
                   <input 
+                    id="dispatch-stewards"
                     type="number" 
                     value={stewards} 
                     onChange={(e) => setStewards(Number(e.target.value))}
-                    className="w-full bg-slate-900 border border-slate-800 rounded-lg p-2 text-sm text-slate-100 outline-none"
+                    className="w-full bg-slate-900 border border-slate-800 rounded-lg p-2 text-sm text-slate-100 outline-none focus:ring-1 focus:ring-violet-500"
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label className="text-xs font-mono font-bold text-slate-400 uppercase tracking-wider block">Volunteers</label>
+                  <label htmlFor="dispatch-volunteers" className="text-xs font-mono font-bold text-slate-400 uppercase tracking-wider block">Volunteers</label>
                   <input 
+                    id="dispatch-volunteers"
                     type="number" 
                     value={volunteers} 
                     onChange={(e) => setVolunteers(Number(e.target.value))}
-                    className="w-full bg-slate-900 border border-slate-800 rounded-lg p-2 text-sm text-slate-100 outline-none"
+                    className="w-full bg-slate-900 border border-slate-800 rounded-lg p-2 text-sm text-slate-100 outline-none focus:ring-1 focus:ring-violet-500"
                   />
                 </div>
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-xs font-mono font-bold text-slate-400 uppercase tracking-wider block">Action Directive / Task</label>
+                <label htmlFor="dispatch-task" className="text-xs font-mono font-bold text-slate-400 uppercase tracking-wider block">Action Directive / Task</label>
                 <input 
+                  id="dispatch-task"
                   type="text" 
                   value={task} 
                   onChange={(e) => setTask(e.target.value)}
-                  className="w-full bg-slate-900 border border-slate-800 rounded-lg p-2 text-sm text-slate-100 outline-none"
+                  className="w-full bg-slate-900 border border-slate-800 rounded-lg p-2 text-sm text-slate-100 outline-none focus:ring-1 focus:ring-violet-500"
                 />
               </div>
 
               <button 
                 type="submit" 
-                className="w-full py-2.5 bg-violet-600 hover:bg-violet-500 text-slate-50 rounded-xl font-bold transition-all shadow-lg text-sm"
+                className="w-full py-2.5 bg-violet-600 hover:bg-violet-500 text-slate-50 rounded-xl font-bold transition-all shadow-lg text-sm focus:ring-2 focus:ring-violet-500 focus:outline-none outline-none"
               >
                 Execute Dispatch Directive
               </button>

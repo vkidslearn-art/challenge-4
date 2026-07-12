@@ -16,50 +16,50 @@ interface SidebarProps {
   activeAlertCount: number;
 }
 
-export default function Sidebar({ currentRole, onChangeRole, activeAlertCount }: SidebarProps) {
-  const roles = [
-    {
-      id: 'fan' as UserRole,
-      label: 'Lumina Fan Concierge',
-      description: 'Fan-facing wayfinding & info',
-      icon: Compass,
-      color: 'text-violet-400 group-hover:text-violet-300',
-      activeBg: 'bg-violet-950/40 border-violet-500/50 text-violet-100',
-    },
-    {
-      id: 'operator' as UserRole,
-      label: 'Command Center',
-      description: 'Operations & decision support',
-      icon: Building2,
-      color: 'text-blue-400 group-hover:text-blue-300',
-      activeBg: 'bg-blue-950/40 border-blue-500/50 text-blue-100',
-    },
-    {
-      id: 'accessibility' as UserRole,
-      label: 'Accessibility Companion',
-      description: 'Barrier detection & routing',
-      icon: Accessibility,
-      color: 'text-pink-400 group-hover:text-pink-300',
-      activeBg: 'bg-pink-950/40 border-pink-500/50 text-pink-100',
-    },
-    {
-      id: 'sustainability' as UserRole,
-      label: 'Sustainability Advisor',
-      description: 'Eco-analytics & compliance',
-      icon: Leaf,
-      color: 'text-emerald-400 group-hover:text-emerald-300',
-      activeBg: 'bg-emerald-950/40 border-emerald-500/50 text-emerald-100',
-    },
-    {
-      id: 'safety' as UserRole,
-      label: 'Safety & Dispatch',
-      description: 'Crowd safety & emergency',
-      icon: ShieldAlert,
-      color: 'text-red-400 group-hover:text-red-300',
-      activeBg: 'bg-red-950/40 border-red-500/50 text-red-100',
-    },
-  ];
+const roles = [
+  {
+    id: 'fan' as UserRole,
+    label: 'Lumina Fan Concierge',
+    description: 'Fan-facing wayfinding & info',
+    icon: Compass,
+    color: 'text-violet-400 group-hover:text-violet-300',
+    activeBg: 'bg-violet-950/40 border-violet-500/50 text-violet-100 ring-2 ring-violet-500/30',
+  },
+  {
+    id: 'operator' as UserRole,
+    label: 'Command Center',
+    description: 'Operations & decision support',
+    icon: Building2,
+    color: 'text-blue-400 group-hover:text-blue-300',
+    activeBg: 'bg-blue-950/40 border-blue-500/50 text-blue-100 ring-2 ring-blue-500/30',
+  },
+  {
+    id: 'accessibility' as UserRole,
+    label: 'Accessibility Companion',
+    description: 'Barrier detection & routing',
+    icon: Accessibility,
+    color: 'text-pink-400 group-hover:text-pink-300',
+    activeBg: 'bg-pink-950/40 border-pink-500/50 text-pink-100 ring-2 ring-pink-500/30',
+  },
+  {
+    id: 'sustainability' as UserRole,
+    label: 'Sustainability Advisor',
+    description: 'Eco-analytics & compliance',
+    icon: Leaf,
+    color: 'text-emerald-400 group-hover:text-emerald-300',
+    activeBg: 'bg-emerald-950/40 border-emerald-500/50 text-emerald-100 ring-2 ring-emerald-500/30',
+  },
+  {
+    id: 'safety' as UserRole,
+    label: 'Safety & Dispatch',
+    description: 'Crowd safety & emergency',
+    icon: ShieldAlert,
+    color: 'text-red-400 group-hover:text-red-300',
+    activeBg: 'bg-red-950/40 border-red-500/50 text-red-100 ring-2 ring-red-500/30',
+  },
+];
 
+export default function Sidebar({ currentRole, onChangeRole, activeAlertCount }: SidebarProps) {
   return (
     <div id="lumina-sidebar" className="flex flex-col h-full bg-slate-950 border-r border-slate-800 p-4 w-full md:w-80 select-none">
       {/* Brand Header */}
@@ -85,8 +85,8 @@ export default function Sidebar({ currentRole, onChangeRole, activeAlertCount }:
       </div>
 
       {/* Role Navigation */}
-      <div className="flex-1 flex flex-col gap-2">
-        <span className="text-[10px] font-mono text-slate-500 uppercase tracking-widest font-bold px-2 mb-2">
+      <nav aria-label="Experience Node Navigator" className="flex-1 flex flex-col gap-2">
+        <span className="text-[10px] font-mono text-slate-500 uppercase tracking-widest font-bold px-2 mb-2 block">
           Select Experience Node
         </span>
         
@@ -99,7 +99,9 @@ export default function Sidebar({ currentRole, onChangeRole, activeAlertCount }:
               key={r.id}
               id={`role-btn-${r.id}`}
               onClick={() => onChangeRole(r.id)}
-              className={`group flex items-start gap-3 p-3 rounded-xl border text-left transition-all ${
+              aria-pressed={isActive}
+              aria-label={`${r.label}: ${r.description}`}
+              className={`group flex items-start gap-3 p-3 rounded-xl border text-left transition-all focus-visible:ring-2 focus-visible:ring-violet-500 focus-visible:outline-none outline-none ${
                 isActive 
                   ? r.activeBg 
                   : 'bg-slate-900/40 border-transparent text-slate-400 hover:bg-slate-900/80 hover:text-slate-200'
@@ -114,7 +116,10 @@ export default function Sidebar({ currentRole, onChangeRole, activeAlertCount }:
                     {r.label}
                   </span>
                   {r.id === 'safety' && activeAlertCount > 0 && (
-                    <span className="w-5 h-5 flex items-center justify-center rounded-full bg-red-500 text-red-50 text-[10px] font-bold animate-pulse font-mono">
+                    <span 
+                      aria-label={`${activeAlertCount} active critical alerts`}
+                      className="w-5 h-5 flex items-center justify-center rounded-full bg-red-500 text-red-50 text-[10px] font-bold animate-pulse font-mono"
+                    >
                       {activeAlertCount}
                     </span>
                   )}
@@ -126,7 +131,7 @@ export default function Sidebar({ currentRole, onChangeRole, activeAlertCount }:
             </button>
           );
         })}
-      </div>
+      </nav>
 
       {/* Footer Meta */}
       <div className="border-t border-slate-800/80 pt-4 mt-6">

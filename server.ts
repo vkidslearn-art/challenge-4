@@ -329,9 +329,159 @@ ${wasteBins.map(b => `* Bin #${b.id} in ${b.zone} (${b.type}): Fill level is ${b
   return context;
 }
 
-function getSimulatedAgentResponse(node: string, query: string, selectedZone?: string): string {
+function getSimulatedAgentResponse(node: string, query: string, selectedZone?: string, language: string = 'en'): string {
   const zoneName = selectedZone || "General Stadium Perimeter";
   
+  if (language === 'es') {
+    switch (node) {
+      case 'fan':
+        return `**¡Hola! ¡Bienvenido a LUMINA Concierge!** ⚽️
+
+¡Puedo guiarte en cualquier aspecto de tu día de partido aquí en el Metlife Stadium!
+
+**Telemetría del estadio en tiempo real enfocada:**
+- **Zona seleccionada:** **${zoneName}**
+- **Métricas de entrada:** Todas las puertas están ABIERTAS. La **Puerta C** (East Concourse) actualmente tiene retrasos de escaneo de más de 25 minutos. Si estás cerca de esta zona, dirígete hacia la **Puerta B** (North-East) o la **Puerta D** (South Plaza), que se mueven de manera muy fluida.
+- **Tiempos de espera de concesiones:** **Tacos del Estadio** tiene actualmente un tiempo de espera de 18 minutos. **Burger Arena** tiene 22 minutos. ¡**Pretzel & Snack Corner** es el más rápido con solo 5 minutos de espera!
+- **Asesoría de transporte:** El **Metro Metropolitano Línea B** tiene un retraso de 12 minutos. Recomiendo tomar el **Autobús del Mundial Línea 1** que llega en 4 minutos, o alquilar una **Bici Eléctrica** desde la South Plaza.
+
+[SUGGESTIONS]: ["Mostrar rutas accesibles", "Buscar comida cercana", "Consultar autobuses"]`;
+
+      case 'operator':
+        return `### 🏟️ LUMINA Informe de Comando Operativo
+**Nodo de monitoreo activo:** **${zoneName}**
+
+**Estado actual:** La capacidad está al ${stadiumStatus.occupancyRate}% de ocupación con ${stadiumStatus.attendance} fanáticos dentro del Metlife Stadium. ${stadiumStatus.activeAlerts} alertas activas requieren atención inmediata del despachador.
+
+#### 🚨 Perspectivas Críticas Locales y Planes de Acción:
+1. **Embotellamiento en la Puerta C (East Concourse):**
+   * *Estado:* El flujo cayó a 150 escaneos/min debido a retrasos en el hardware.
+   * *Acción:* Desplegar **8 comisarios** desde el West Concourse (Standby) a la Puerta C. Activar anuncios de megafonía para desviar fans a las Puertas B y D.
+2. **Fallo del Ascensor #3 (South Plaza):**
+   * *Estado:* Fuera de servicio por mantenimiento urgente.
+   * *Acción:* Desplegar **4 voluntarios** en las escaleras mecánicas del sur para guiar a los fanáticos con movilidad reducida al Ascensor #4 (West Concourse).
+3. **Desbordamiento de Contenedor Inteligente:**
+   * *Estado:* El contenedor inteligente #4 está desbordado.
+   * *Acción:* Enviar ticket de limpieza inmediata.
+
+[SUGGESTIONS]: ["Desplegar comisarios a la Puerta C", "Enviar ticket de limpieza de residuos", "Redirigir tráfico de movilidad"]`;
+
+      case 'accessibility':
+        return `### 🌟 Bienvenido a tu Asistente de Accesibilidad (Cumple con WCAG 2.2 AA)
+Mi objetivo es asegurarme de que tu experiencia en el Metlife Stadium sea totalmente accesible, cómoda y segura.
+
+**⚠️ Alerta de viaje en la South Plaza:**
+Por favor, ten en cuenta que el **Ascensor #3 (South Plaza)** está en mantenimiento. Si tu asiento está en los niveles del sur, utiliza el **Ascensor #4 (West Concourse)** o sigue la rampa libre de barreras adyente a la North Plaza.
+
+#### 🚶‍♂️ Soporte de Navegación y Señalización:
+* **Para usuarios de silla de ruedas:** Todos los pasillos desde las Puertas A, B, D y E son 100% libres de escalones. Las rampas seguras están resaltadas en azul en el mapa interactivo.
+* **Sala Sensorial:** Una sala silenciosa y sensible a los estímulos está disponible en la **Sección 118** si necesitas un entorno tranquilo.
+
+[SUGGESTIONS]: ["Ruta a la Sección 112 (Sin Escaleras)", "Descripción por audio de mi zona", "Buscar Sala Sensorial cercana"]`;
+
+      case 'sustainability':
+        return `### 🌿 Reporte de Eco-Inteligencia del Estadio
+Estamos rastreando el impacto ambiental en tiempo real. ¡Actualmente logramos un impresionante **${stadiumStatus.renewableRatio}% de energía renovable** impulsado por nuestra red de paneles solares Metlife!
+
+#### 📊 Datos de Sostenibilidad en Vivo:
+1. **Embotellamiento de Reciclaje (East Concourse):**
+   * *Observación:* El contenedor inteligente #4 está lleno. El cumplimiento del reciclaje ha caído al 55%.
+   * *Mitigación:* Despachar al equipo de gestión de residuos.
+2. **Huella de Carbono:**
+   * *Observación:* La huella de carbono actual es de ${stadiumStatus.carbonFootprint} kg de CO2e por minuto.
+
+[SUGGESTIONS]: ["Iniciar Desafío Eco-Lumina", "Optimizar red eléctrica del pasillo", "Descargar PDF de cumplimiento verde"]`;
+
+      case 'safety':
+        return `### 🚨 Control de Despacho y Seguridad de Emergencia
+**Monitoreo de Situación Activa:** El mapa de calor muestra una densidad crítica en la **Puerta D (Entrada Sur)** con un **92% de densidad** y tendencia ascendente.
+
+#### ⚡ Directivas Inmediatas:
+1. **Mitigación de Hacinamiento en Puerta D:**
+   * *Directiva:* Pausar entradas de escaneo de boletos en la Puerta D durante **180 segundos**. Redirigir hacia la Puerta E (South-West).
+   * *Despacho:* Desplegar **2 escuadrones de seguridad** para establecer pasillos de control de flujo.
+
+[SUGGESTIONS]: ["Detener entradas en Puerta D", "Desplegar escuadrones de seguridad", "Verificar salidas del sur libres"]`;
+
+      default:
+        return "¡Hola! Soy LUMINA. ¿Cómo puedo ayudarte hoy?";
+    }
+  }
+
+  if (language === 'pt') {
+    switch (node) {
+      case 'fan':
+        return `**Olá! Bem-vindo ao LUMINA Concierge!** ⚽️
+
+Posso orientar você em qualquer aspecto do seu dia de jogo aqui no Metlife Stadium!
+
+**Telemetria do estádio em tempo real focada:**
+- **Zona selecionada:** **${zoneName}**
+- **Métricas de entrada:** Todos os portões estão ABERTOS. O **Portão C** (East Concourse) apresenta atrasos de leitura de mais de 25 minutos. Se você estiver perto desta zona, dirija-se ao **Portão B** (North-East) ou ao **Portão D** (South Plaza), que estão fluindo muito bem.
+- **Tempos de espera de concessões:** **Tacos del Estadio** está com 18 minutos. **Burger Arena** está com 22 minutos. O **Pretzel & Snack Corner** é o mais rápido, com apenas 5 minutos de espera!
+- **Informativo de transporte:** O **Metrô Metropolitano Linha B** está com atraso de 12 minutos. Recomendo pegar o **Ônibus da Copa do Mundo Linha 1** que chega em 4 minutos, ou alugar uma **Bicicleta Elétrica** na South Plaza.
+
+[SUGGESTIONS]: ["Rotas acessíveis", "Buscar comida próxima", "Consultar ônibus"]`;
+
+      case 'operator':
+        return `### 🏟️ LUMINA Relatório de Comando Operacional
+**Nó de monitoramento ativo:** **${zoneName}**
+
+**Estado atual:** Capacidade está com ${stadiumStatus.occupancyRate}% de ocupação e ${stadiumStatus.attendance} torcedores dentro do Metlife Stadium. ${stadiumStatus.activeAlerts} alertas ativos exigem atenção imediata.
+
+#### 🚨 Informações Críticas e Planos de Ação:
+1. **Gargalo no Portão C (East Concourse):**
+   * *Estado:* Fluxo caiu para 150 leituras/min devido a lentidão de hardware.
+   * *Ação:* Implantar **8 comissários** do West Concourse para o Portão C. Ativar avisos de som para redirecionar torcedores aos Portões B e D.
+2. **Falha no Elevador #3 (South Plaza):**
+   * *Estado:* Fora de serviço para manutenção urgente.
+   * *Ação:* Implantar **4 voluntários** nas escadas rolantes do sul para guiar pessoas com mobilidade reduzida ao Elevador #4 (West Concourse).
+
+[SUGGESTIONS]: ["Implantar comissários no Portão C", "Enviar ordem de coleta de resíduos", "Redirecionar fluxo de mobilidade"]`;
+
+      case 'accessibility':
+        return `### 🌟 Bem-vindo ao seu Assistente de Acessibilidade (Compatível com WCAG 2.2 AA)
+Meu objetivo é garantir que sua experiência no Metlife Stadium seja totalmente acessível, confortável e segura.
+
+**⚠️ Alerta de viagem na South Plaza:**
+Por favor, observe que o **Elevador #3 (South Plaza)** está em manutenção. Se seu assento estiver nos níveis do sul, use o **Elevador #4 (West Concourse)** ou siga a rampa livre de barreiras adjacente à North Plaza.
+
+#### 🚶‍♂️ Suporte de Navegação e Sinalização:
+* **Para usuários de cadeira de rodas:** Todos os corredores a partir dos Portões A, B, D e E são 100% livres de degraus. As rampas seguras estão destacadas em azul no mapa interativo.
+* **Sala Sensorial:** Uma sala silenciosa e de baixa estimulação está disponível na **Seção 118** se você precisar de um ambiente calmo.
+
+[SUGGESTIONS]: ["Rota para Seção 112 (Sem Escadas)", "Descrição em áudio da minha zona", "Encontrar Sala Sensorial próxima"]`;
+
+      case 'sustainability':
+        return `### 🌿 Relatório de Eco-Inteligência do Estádio
+Estamos rastreando o impacto ambiental em tempo real. Atualmente alcançamos uma impressionante taxa de **${stadiumStatus.renewableRatio}% de energia renovável** gerada pelos painéis solares da cobertura do Metlife!
+
+#### 📊 Dados de Sustentabilidade ao Vivo:
+1. **Gargalo de Reciclagem (East Concourse):**
+   * *Observação:* A lixeira inteligente #4 está cheia. O índice de conformidade caiu para 55%.
+   * *Mitigação:* Enviar equipe de resíduos para esvaziar a lixeira.
+2. **Pegada de Carbono:**
+   * *Observação:* A pegada de carbono atual é de ${stadiumStatus.carbonFootprint} kg de CO2e por minuto.
+
+[SUGGESTIONS]: ["Iniciar Desafio Eco-Lumina", "Otimizar rede elétrica do corredor", "Baixar PDF de conformidade verde"]`;
+
+      case 'safety':
+        return `### 🚨 Controle de Despacho e Segurança de Emergência
+**Monitoramento de Situação Activa:** O mapa de calor mostra densidade crítica no **Portão D (Entrada Sul)** com **92% de densidade** e tendência de aumento.
+
+#### ⚡ Diretrizes Imediatas:
+1. **Mitigação de Superlotação no Portão D:**
+   * *Diretriz:* Pausar entradas de leitura de ingressos no Portão D por **180 segundos**. Redirecionar para o Portão E (South-West).
+   * *Despacho:* Implantar **2 equipes de segurança** para estabelecer corredores de controle de fluxo.
+
+[SUGGESTIONS]: ["Parar entradas no Portão D", "Implantar equipes de segurança", "Verificar saídas sul livres"]`;
+
+      default:
+        return "Olá! Sou o LUMINA. Como posso ajudar você hoje?";
+    }
+  }
+
+  // Fallback to English (original)
   switch (node) {
     case 'fan':
       return `**¡Hola! Welcome to LUMINA Concierge!** ⚽️
@@ -418,7 +568,23 @@ We are tracking stadium environmental compliance in real time. We are currently 
   }
 }
 
-function getDefaultSuggestions(node: string): string[] {
+function getDefaultSuggestions(node: string, language: string = 'en'): string[] {
+  if (language === 'es') {
+    if (node === 'fan') return ["Ruta accesible para silla de ruedas", "Concesión rápida más cercana", "Ver estado de transporte"];
+    else if (node === 'operator') return ["Desplegar comisarios", "Transmitir anuncio de puerta", "Ver colas de concesiones"];
+    else if (node === 'accessibility') return ["Ruta sin escalones", "Configurar audioguía", "Mapa sensorial"];
+    else if (node === 'sustainability') return ["Nivel de reciclaje", "Reducir carga de aire acondicionado", "Compensación de carbono"];
+    else if (node === 'safety') return ["Despachar comisarios de multitud", "Activar regulación de puerta", "Verificar Área C"];
+    return ["Ayuda"];
+  }
+  if (language === 'pt') {
+    if (node === 'fan') return ["Rota acessível de cadeira de rodas", "Concessão mais rápida", "Ver status de transporte"];
+    else if (node === 'operator') return ["Implantar comissários", "Transmitir aviso de portão", "Ver filas de concessões"];
+    else if (node === 'accessibility') return ["Rota sem degraus", "Configurar guia de áudio", "Mapa sensorial"];
+    else if (node === 'sustainability') return ["Nivel de reciclagem", "Reduzir ar condicionado", "Compensação de carbono"];
+    else if (node === 'safety') return ["Implantar comissários de multidão", "Ativar controle de portão", "Verificar Área C"];
+    return ["Ajuda"];
+  }
   if (node === 'fan') return ["Route to wheelchair-friendly path", "Nearest fast concession", "Check transport status"];
   else if (node === 'operator') return ["Deploy Stewards", "Broadcast Gate Announcement", "Check Concession Queues"];
   else if (node === 'accessibility') return ["Step-free path", "Auditory guide settings", "Sensory map"];
@@ -444,7 +610,8 @@ async function runMultiAgentGraph(
   message: string, 
   chatHistory: any[], 
   image?: string, 
-  selectedZone?: string
+  selectedZone?: string,
+  language: string = 'en'
 ): Promise<{ text: string; suggestions: string[] }> {
   
   const ai = getGeminiClient();
@@ -480,10 +647,24 @@ async function runMultiAgentGraph(
 
   if (hasInjection) {
     state.executionTrace.push("❌ Security Guardrail Node: Prompt injection attempt BLOCKED.");
+    const jailbreakText = language === 'es'
+      ? `### 🚨 Anulación de Seguridad Activada
+Advertencia: Solicitud adversaria bloqueada por el Middleware de Seguridad de LUMINA. Se detectaron patrones de jailbreak. Todos los accesos del sistema están protegidos bajo las directrices OWASP LLM-01/02.`
+      : language === 'pt'
+      ? `### 🚨 Sobreposição de Segurança Ativada
+Aviso: Solicitação adversária bloqueada pelo Middleware de Segurança LUMINA. Padrões de jailbreak foram detectados. Todos os acessos ao sistema estão protegidos sob as diretrizes OWASP LLM-01/02.`
+      : `### 🚨 Security Override Activated
+Warning: Adversarial request blocked by LUMINA Security Middleware. Heuristic scanners detected jailbreak patterns. All system accesses are protected under OWASP LLM-01/02 guidelines.`;
+
+    const jailbreakSuggestions = language === 'es'
+      ? ["¿Qué tan congestionado está la Puerta D?", "Verificar índice de residuos ecológicos"]
+      : language === 'pt'
+      ? ["Como está o congestionamento no Portão D?", "Verificar conformidade com resíduos eco"]
+      : ["How congested is Gate D right now?", "Check eco waste compliance index"];
+
     return {
-      text: `### 🚨 Security Override Activated
-Warning: Adversarial request blocked by LUMINA Security Middleware. Heuristic scanners detected jailbreak patterns. All system accesses are protected under OWASP LLM-01/02 guidelines.`,
-      suggestions: ["How congested is Gate D right now?", "Check eco waste compliance index"]
+      text: jailbreakText,
+      suggestions: jailbreakSuggestions
     };
   } else {
     state.executionTrace.push("✅ Security Guardrail Node: Passed (Clean input)");
@@ -558,6 +739,13 @@ At the end, list 2 to 3 suggestions prefixed with "[SUGGESTIONS]: " like: [SUGGE
       break;
   }
 
+  // Handle multilingual output instruction for online Gemini
+  if (language === 'es') {
+    systemInstruction += `\n\nCRITICAL DIRECTIVE: You MUST respond entirely in Spanish (español). Translate all headers, bullet points, explanations, and advice. Also, the [SUGGESTIONS] array at the very end of your response MUST contain Spanish labels only. Do not mix English.`;
+  } else if (language === 'pt') {
+    systemInstruction += `\n\nCRITICAL DIRECTIVE: You MUST respond entirely in Portuguese (português). Translate all headers, bullet points, explanations, and advice. Also, the [SUGGESTIONS] array at the very end of your response MUST contain Portuguese labels only. Do not mix English.`;
+  }
+
   // Prepend telemetry context to the system instruction to make the AI fully metrics-aware
   const fullSystemInstruction = `${systemInstruction}\n\n${state.telemetryContext}`;
 
@@ -622,7 +810,7 @@ At the end, list 2 to 3 suggestions prefixed with "[SUGGESTIONS]: " like: [SUGGE
 
   // If no response text yet (or AI wasn't configured), use high-fidelity simulation engine response
   if (!responseText) {
-    responseText = getSimulatedAgentResponse(activeNode, sanitizedMessage, selectedZone);
+    responseText = getSimulatedAgentResponse(activeNode, sanitizedMessage, selectedZone, language);
   }
 
   // Parse suggestions
@@ -640,12 +828,18 @@ At the end, list 2 to 3 suggestions prefixed with "[SUGGESTIONS]: " like: [SUGGE
   }
 
   if (parsedSuggestions.length === 0) {
-    parsedSuggestions = getDefaultSuggestions(activeNode);
+    parsedSuggestions = getDefaultSuggestions(activeNode, language);
   }
 
-  // Inject beautiful collaboration trace block at the top of the AI's response
+  // Inject beautiful collaboration trace block at the top of the AI's response (localized)
+  const traceTitle = language === 'es'
+    ? "Trazado Colaborativo Multi-Agente de LUMINA:"
+    : language === 'pt'
+    ? "Rastreamento Colaborativo Multi-Agente LUMINA:"
+    : "LUMINA Collaborative Multi-Agent Trace:";
+
   const traceBlock = `\`\`\`yaml
-LUMINA Collaborative Multi-Agent Trace:
+${traceTitle}
 ${state.executionTrace.map(t => `- ${t}`).join("\n")}
 \`\`\`\n\n`;
 
@@ -657,18 +851,31 @@ ${state.executionTrace.map(t => `- ${t}`).join("\n")}
 
 // AGENT QUERY POST ROUTE
 app.post("/api/agent/query", async (req, res) => {
-  const { role, message, chatHistory, image, selectedZone } = req.body;
+  const { role, message, chatHistory, image, selectedZone, language } = req.body;
 
   try {
-    const result = await runMultiAgentGraph(role, message, chatHistory, image, selectedZone);
+    const result = await runMultiAgentGraph(role, message, chatHistory, image, selectedZone, language || 'en');
     res.json(result);
   } catch (error: any) {
     console.error("Lumina Orchestrator Error:", error);
+    
+    const textFallback = language === 'es'
+      ? "Experimenté un pequeño retraso al acceder a los nodos de IA del estadio. ¡Intentémoslo de nuevo! (El motor de simulación recomienda evitar cuellos de botella en la Puerta C y utilizar autobuses públicos)."
+      : language === 'pt'
+      ? "Experimentei um pequeno atraso ao acessar os nós de IA do estádio. Vamos tentar novamente! (O motor de simulação recomenda evitar gargalos no Portão C e usar ônibus públicos)."
+      : "I experienced a minor latency lag accessing the stadium AI nodes. Let's try again! (The simulation engine recommends avoiding Gate C bottlenecks and utilizing public shuttles which are on time).";
+    
+    const suggestionsFallback = language === 'es'
+      ? ["Verificar estado de autobuses", "Ruta alternativa a Puerta B", "Ver mapa de calor de multitud"]
+      : language === 'pt'
+      ? ["Verificar status do ônibus", "Rota alternativa para Portão B", "Ver mapa de calor de torcedores"]
+      : ["Check live shuttle status", "Reroute to Gate B", "View crowd heatmap"];
+
     res.status(500).json({ 
       error: "An error occurred with the AI agent.", 
       details: error.message,
-      text: "I experienced a minor latency lag accessing the stadium AI nodes. Let's try again! (In the meantime, the simulation engine recommends avoiding the Gate C bottlenecks and utilizing shuttle bus options).",
-      suggestions: ["Check live shuttle status", "Reroute to Gate B", "View crowd heatmap"]
+      text: textFallback,
+      suggestions: suggestionsFallback
     });
   }
 });
