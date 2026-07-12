@@ -1,0 +1,11 @@
+{
+  "name": "Remix: LUMINA",
+  "description": "The Intelligent Stadium Experience \u0026 Operations Platform for FIFA World Cup 2026, powered by Gemini.",
+  "requestFramePermissions": [
+    "camera",
+    "microphone"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
